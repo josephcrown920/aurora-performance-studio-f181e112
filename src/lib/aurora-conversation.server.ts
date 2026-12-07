@@ -1,6 +1,7 @@
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { generateText } from "ai";
 import { z } from "zod";
+import { AURORA_CONVERSATION_CONTEXTS, type AuroraConversationContext } from "@/lib/aurora-conversation-context";
 
 /** Shared, server-only conversational service. Never import into client components. */
 export const AuroraConversationMessage = z.object({
@@ -8,11 +9,7 @@ export const AuroraConversationMessage = z.object({
   content: z.string().min(1).max(4000),
 });
 export type AuroraConversationMessage = z.infer<typeof AuroraConversationMessage>;
-export const AuroraConversationContext = z.enum([
-  "general", "imagine", "video-agent", "video-studio",
-  "perform-anywhere", "soul", "canvas", "lipsync", "audio", "ugc", "colors",
-]);
-export type AuroraConversationContext = z.infer<typeof AuroraConversationContext>;
+export const AuroraConversationContextSchema = z.enum(AURORA_CONVERSATION_CONTEXTS);
 
 const CONTEXT_GUIDANCE: Record<AuroraConversationContext, string> = {
   general: "Help with Aurora tools, planning and everyday conversation.",
