@@ -2,7 +2,7 @@ import type { OpenAICompatibleProviderSettings } from "@ai-sdk/openai-compatible
 import { bytePlusBaseUrl, fetchWithCredentialFallback } from "../byteplus.server";
 
 /** Only the agent's text brain uses this chain; media selection is independent. */
-export const AGENT_BRAIN_CHAIN = ["modelark", "ollama-cloud", "openrouter-free"] as const;
+export const AGENT_BRAIN_CHAIN = ["openrouter-free"] as const;
 export const FREE_OPENROUTER_MODEL = "openrouter/free";
 export const FREE_OPENROUTER_BASE = "https://openrouter.ai/api/v1";
 
