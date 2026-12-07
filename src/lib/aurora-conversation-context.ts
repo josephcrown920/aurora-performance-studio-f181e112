@@ -1,4 +1,8 @@
-import type { AuroraConversationContext } from "@/lib/aurora-conversation.server";
+export const AURORA_CONVERSATION_CONTEXTS = [
+  "general", "imagine", "video-agent", "video-studio", "perform-anywhere",
+  "soul", "canvas", "lipsync", "audio", "ugc", "colors",
+] as const;
+export type AuroraConversationContext = typeof AURORA_CONVERSATION_CONTEXTS[number];
 
 /** Resolve the active Aurora workspace to the shared conversation context. */
 export function activeAuroraContext(pathname: string): AuroraConversationContext {
