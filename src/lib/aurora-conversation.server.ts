@@ -1,6 +1,7 @@
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { generateText } from "ai";
 import { z } from "zod";
+import { FREE_OPENROUTER_BASE, FREE_OPENROUTER_MODEL, freeOpenRouterFetch } from "@/lib/ai-router/agent-routing";
 
 /** Shared, server-only conversational service. Never import into client components. */
 export const AuroraConversationMessage = z.object({
@@ -47,15 +48,15 @@ export async function auroraConversation({
 }): Promise<{ reply: string; provider: "OpenRouter"; model: string }> {
   const key = process.env.OPENROUTER_API_KEY?.trim();
   if (!key) throw new Error("Aurora conversations are unavailable: OPENROUTER_API_KEY is not configured.");
-  const model = process.env.OPENROUTER_CHAT_MODEL?.trim() || "openrouter/free";
-  // Never silently route text conversations to a paid model.
-  if (model !== "openrouter/free" && !model.endsWith(":free")) {
-    throw new Error("Aurora free mode requires openrouter/free or a model ending in :free.");
-  }
+  // Reuse the router's transport-level guard: only openrouter/free is allowed,
+  // provider fallbacks are disabled, and max prompt/completion/request price is zero.
+  const model = FREE_OPENROUTER_MODEL;
   const gateway = createOpenAICompatible({
-    name: "openrouter",
-    baseURL: "https://openrouter.ai/api/v1",
-    headers: { Authorization: `Bearer ${key}` },
+    name: "openrouter-free",
+    baseURL: FREE_OPENROUTER_BASE,
+    fetch: freeOpenRouterFetch,
+    headers: { "X-Title": "Aurora" },
+    supportsStructuredOutputs: true,
   });
   const system = [
     AURORA_CONVERSATION_POLICY,
