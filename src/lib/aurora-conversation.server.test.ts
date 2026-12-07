@@ -21,7 +21,7 @@ function success() {
 }
 
 beforeEach(() => {
-  process.env.OPENROUTER_API_KEY = "test-openrouter-key";
+  process.env.OPENROUTER_API_KEY = "unit-test-value-123";
   requests.length = 0;
   globalThis.fetch = (async (input, init) => {
     requests.push({
@@ -56,7 +56,7 @@ describe("Aurora shared free conversation service", () => {
     expect(requests).toHaveLength(contexts.length);
     for (const request of requests) {
       expect(request.url).toBe("https://openrouter.ai/api/v1/chat/completions");
-      expect(request.authorization).toBe("Bearer test-openrouter-key");
+      expect(request.authorization).toBe("Bearer unit-test-value-123");
       expect(request.body.model).toBe("openrouter/free");
       expect(request.body.provider).toEqual({
         allow_fallbacks: false,
