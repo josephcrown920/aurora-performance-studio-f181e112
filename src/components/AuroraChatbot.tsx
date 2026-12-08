@@ -8,23 +8,10 @@ import { useAuth } from "@/hooks/use-auth";
 import { useNavigate } from "@tanstack/react-router";
 import { authNextSearch } from "@/lib/auth-return-path";
 import { track } from "@/lib/tracking";
+import { activeAuroraContext } from "@/lib/aurora-conversation-context";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
-function activeAuroraContext(pathname: string) {
-  const path = pathname.toLowerCase();
-  if (/perform-anywhere|genjutsu/.test(path)) return "perform-anywhere";
-  if (/video-agent|videoagent/.test(path)) return "video-agent";
-  if (/video-studio|video-editor/.test(path)) return "video-studio";
-  if (/imagine|image-studio/.test(path)) return "imagine";
-  if (/lipsync|lip-sync/.test(path)) return "lipsync";
-  if (/aurora-soul|\/soul/.test(path)) return "soul";
-  if (/canvas/.test(path)) return "canvas";
-  if (/ugc/.test(path)) return "ugc";
-  if (/colors/.test(path)) return "colors";
-  if (/audio|puremix|mastering/.test(path)) return "audio";
-  return "general";
-}
 
 const GREETED_KEY = "aurora.chatbot.greeted";
 const SHOWN_TIPS_KEY = "aurora.chatbot.shown_tips";

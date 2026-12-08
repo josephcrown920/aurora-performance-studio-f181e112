@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   auroraConversation,
-  AuroraConversationContext,
+  AuroraConversationContextSchema,
   AuroraConversationMessage,
 } from "@/lib/aurora-conversation.server";
 
@@ -13,7 +13,7 @@ export const auroraChat = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
     z.object({
       firstName: z.string().trim().max(60).optional(),
-      context: AuroraConversationContext.optional(),
+      context: AuroraConversationContextSchema.optional(),
       messages: z.array(AuroraConversationMessage).min(1).max(40),
     }).parse(d)
   )
