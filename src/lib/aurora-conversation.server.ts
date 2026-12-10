@@ -1,6 +1,7 @@
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { generateText } from "ai";
 import { z } from "zod";
+import { freeOpenRouterFetch } from "@/lib/ai-router/agent-routing";
 import { AURORA_CONVERSATION_CONTEXTS, type AuroraConversationContext } from "@/lib/aurora-conversation-context";
 
 /** Shared, server-only conversational service. Never import into client components. */
@@ -51,6 +52,7 @@ export async function auroraConversation({
   const gateway = createOpenAICompatible({
     name: "openrouter",
     baseURL: "https://openrouter.ai/api/v1",
+    fetch: freeOpenRouterFetch,
     headers: { Authorization: `Bearer ${key}` },
   });
   const system = [
