@@ -227,7 +227,7 @@ export function AuroraChatbot() {
               <div className="text-sm font-semibold text-white">Aurora Prime</div>
               <div className="text-[11px] text-emerald-300 flex items-center gap-1.5">
                 <span className="size-1.5 rounded-full bg-emerald-400" />
-                {servingModel ? `Serving ${servingModel}` : "Online · automatic model fallback"}
+                {servingModel ? `Serving ${servingModel}` : "OpenRouter · free model routing"}
               </div>
             </div>
             <button
