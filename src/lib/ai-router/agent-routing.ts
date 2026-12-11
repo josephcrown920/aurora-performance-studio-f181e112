@@ -102,7 +102,8 @@ export const freeOpenRouterFetch: Fetcher = async (input, init) => {
   ) {
     throw new Error("OpenRouter fallback permits only openrouter/free without paid fallbacks or plugins.");
   }
-  if (!process.env.OPENROUTER_API_KEY) {
+  const key = process.env.OPENROUTER_API_KEY?.trim();
+  if (!key) {
     throw new Error("OPENROUTER_API_KEY is missing for the free fallback.");
   }
   body.provider = {
@@ -110,7 +111,7 @@ export const freeOpenRouterFetch: Fetcher = async (input, init) => {
     max_price: { prompt: 0, completion: 0, request: 0 },
   };
   const headers = new Headers(init?.headers);
-  headers.set("Authorization", `Bearer ${process.env.OPENROUTER_API_KEY}`);
+  headers.set("Authorization", `Bearer ${key}`);
   return globalThis.fetch(input, {
     ...init,
     headers,

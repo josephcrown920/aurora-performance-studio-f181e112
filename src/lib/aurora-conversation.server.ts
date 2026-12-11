@@ -2,6 +2,7 @@ import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { generateText } from "ai";
 import { z } from "zod";
 import { AURORA_CONVERSATION_CONTEXTS, type AuroraConversationContext } from "@/lib/aurora-conversation-context";
+import { FREE_OPENROUTER_BASE, FREE_OPENROUTER_MODEL, freeOpenRouterFetch } from "@/lib/ai-router/agent-routing";
 
 /** Shared, server-only conversational service. Never import into client components. */
 export const AuroraConversationMessage = z.object({
@@ -35,27 +36,28 @@ server-validated exact Aura quote and explicit user confirmation. Never invent p
 available models, free quotas, or completed work. Keep replies concise unless asked.`;
 
 export async function auroraConversation({
-  messages, context = "general", firstName,
+  messages, context = "general", firstName, instructions, systemPolicy,
 }: {
   messages: AuroraConversationMessage[];
   context?: AuroraConversationContext;
   firstName?: string;
+  instructions?: string;
+  systemPolicy?: string;
 }): Promise<{ reply: string; provider: "OpenRouter"; model: string }> {
   const key = process.env.OPENROUTER_API_KEY?.trim();
   if (!key) throw new Error("Aurora conversations are unavailable: OPENROUTER_API_KEY is not configured.");
-  const model = process.env.OPENROUTER_CHAT_MODEL?.trim() || "openrouter/free";
-  // Never silently route text conversations to a paid model.
-  if (model !== "openrouter/free" && !model.endsWith(":free")) {
-    throw new Error("Aurora free mode requires openrouter/free or a model ending in :free.");
-  }
+  const model = FREE_OPENROUTER_MODEL;
   const gateway = createOpenAICompatible({
-    name: "openrouter",
-    baseURL: "https://openrouter.ai/api/v1",
-    headers: { Authorization: `Bearer ${key}` },
+    name: "openrouter-free",
+    baseURL: FREE_OPENROUTER_BASE,
+    fetch: freeOpenRouterFetch,
+    headers: { "X-Title": "Aurora" },
+    supportsStructuredOutputs: true,
   });
   const system = [
-    AURORA_CONVERSATION_POLICY,
+    systemPolicy ?? AURORA_CONVERSATION_POLICY,
     `Workspace: ${context}. ${CONTEXT_GUIDANCE[context]}`,
+    instructions ? "Additional workspace instructions:\n" + instructions.slice(0, 3000) : "",
     firstName ? `User's preferred first name: ${firstName}.` : "",
   ].filter(Boolean).join("\n");
   const result = await generateText({ model: gateway(model), system, messages });
