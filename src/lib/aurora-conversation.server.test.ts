@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
-import { auroraConversation, AuroraConversationContext } from "./aurora-conversation.server";
+import { auroraConversation, AuroraConversationContextSchema } from "./aurora-conversation.server";
 
 const originalKey = process.env.OPENROUTER_API_KEY;
 const originalFetch = globalThis.fetch;
@@ -41,7 +41,7 @@ afterEach(() => {
 
 describe("Aurora shared free conversation service", () => {
   it("routes every declared studio context through the free OpenRouter model", async () => {
-    const contexts = AuroraConversationContext.options;
+    const contexts = AuroraConversationContextSchema.options;
     for (const context of contexts) {
       const result = await auroraConversation({
         context,
