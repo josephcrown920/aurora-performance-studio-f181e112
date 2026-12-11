@@ -65,6 +65,29 @@ describe("Aurora shared free conversation service", () => {
     }
   });
 
+  it("trims whitespace from the OpenRouter key before sending authorization", async () => {
+    process.env.OPENROUTER_API_KEY = "  unit-test-value-123 \n";
+    await auroraConversation({
+      messages: [{ role: "user", content: "hello" }],
+    });
+    expect(requests).toHaveLength(1);
+    expect(requests[0].authorization).toBe("Bearer unit-test-value-123");
+  });
+
+  it("supports workspace policy overrides for UI-dispatched actions", async () => {
+    await auroraConversation({
+      context: "video-studio",
+      systemPolicy: "Scene Weaver returns JSON actions for the UI to validate and dispatch.",
+      instructions: "Action must be refine or none.",
+      messages: [{ role: "user", content: "Clean up this plate." }],
+    });
+    const system = String(requests[0].body.messages instanceof Array
+      ? requests[0].body.messages[0]?.content
+      : requests[0].body.system);
+    expect(system).toContain("Scene Weaver returns JSON actions");
+    expect(system).toContain("Action must be refine or none.");
+  });
+
   it("returns conversational text without dispatching a generation tool", async () => {
     const result = await auroraConversation({
       context: "imagine",
