@@ -5,11 +5,10 @@ import { auroraConversation } from "@/lib/aurora-conversation.server";
 
 const Input = z.object({
   messages: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(2000) })).min(1).max(30),
-  sceneName: z.string().optional().transform((v) => v?.replace(/[\n\r\x60{}<>"]/g, " ").slice(0, 80)),
+  sceneName: z.string().optional().transform((v) => v?.replace(/[\n\r`{}<>"]/g, " ").slice(0, 80)),
   hasResult: z.boolean().optional(),
   variantCount: z.number().int().min(0).max(100).optional(),
 });
-
 const SCENE_WEAVER_POLICY = `You are Scene Weaver, a concise VFX and plate-cleanup copilot inside Aurora.
 Return ONLY valid JSON with exactly these keys: reply, action, instruction.
 The action must be one of: none, refine, angle, upscale, rebuild.
