@@ -39,12 +39,14 @@ server-validated exact Aura quote and explicit user confirmation. Never invent p
 available models, free quotas, or completed work. Keep replies concise unless asked.`;
 
 export async function auroraConversation({
-  messages, context = "general", firstName, instructions,
+  messages, context = "general", firstName, instructions, systemPolicy,
 }: {
   messages: AuroraConversationMessage[];
   context?: AuroraConversationContext;
   firstName?: string;
   instructions?: string;
+  /** Internal workspace-specific policy override for UI-dispatched workflows. */
+  systemPolicy?: string;
 }): Promise<{ reply: string; provider: "OpenRouter"; model: string }> {
   const key = process.env.OPENROUTER_API_KEY?.trim();
   if (!key) throw new Error("Aurora conversations are unavailable: OPENROUTER_API_KEY is not configured.");
@@ -59,7 +61,7 @@ export async function auroraConversation({
     supportsStructuredOutputs: true,
   });
   const system = [
-    AURORA_CONVERSATION_POLICY,
+    systemPolicy ?? AURORA_CONVERSATION_POLICY,
     `Workspace: ${context}. ${CONTEXT_GUIDANCE[context]}`,
     firstName ? `User's preferred first name: ${firstName}.` : "",
     instructions ? `Additional workspace instructions:\n${instructions.slice(0, 3000)}` : "",
